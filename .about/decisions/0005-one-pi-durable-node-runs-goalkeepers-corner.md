@@ -6,6 +6,7 @@ history:
   - 2026-10-04: Accepted
   - 2026-11-29: Runtime, chat surface and hosting chosen for a trial (section "Runtime under trial")
   - 2026-11-29: Website build ported for the local node (pure TypeScript renderer, LiquidJS + marked, site.json); generate.py retired
+  - 2026-11-29: Site visits under trial (git-only raw events, Cloudflare Worker + Durable Object buffer, read-time summaries)
 ---
 
 # Decision Record 0005: One Pi Durable node runs Goalkeepers Corner; the Playbook is extensions and a client on it
@@ -97,6 +98,23 @@ section as the current direction and check the trial outcome before building on 
   holds only data: `site.json` (contact details, nav, content map, page list), Liquid
   `templates/`, `static/`. The first build was byte-identical to the committed `docs/`.
   Remaining for milestone 2: a `Site` implementation over the GitHub API.
+- **Site visits:** git is the only record; there is no database. An inline beacon on
+  goalkeeperscorner.co.za posts raw events (`view`, WhatsApp/call/email/outbound clicks) to a
+  Cloudflare Worker (`gkc-visits`, gkc-node `workers/visits/`, MIT-licensed owned code, wrangler
+  pinned) whose one Durable Object buffers them in its built-in storage and commits each
+  completed Africa/Johannesburg day once a day to `gkc-context/site-visits/YYYY/MM/DD.jsonl`
+  (append-only, idempotent by event id, deleted from the buffer only after the commit).
+  Summaries are computed at read time and never stored; every answer (bot tool `site_visits`,
+  `npm run visits` for any agent) combines the committed files with the not-yet-flushed
+  buffer, deduplicated by id. Each event carries the site version
+  (`<gkc-context sha>.<goalkeeperscorner-coza sha>.<date>` of the build, emitted by the renderer
+  as `<meta name="gkc-site-version">`). Privacy: no cookies, storage, IP addresses, user agents,
+  full URLs or phone numbers; referrers and link targets reduced to hostnames; nothing sent with
+  Do Not Track / GPC. Rejected: a hosted analytics product (a second record outside git,
+  proprietary) and Workers Analytics Engine or D1 (a database beside git, Cloudflare-only).
+  Exit path: the buffer is a small owned class; the record is plain JSONL in git. Deployed
+  2026-11-29; the daily commit needs the `GKC_VISITS_GITHUB_TOKEN` Worker secret (fine-grained,
+  gkc-context Contents only).
 
 Alternatives considered on 2026-11-29: a Hermes Agent install on a dedicated VM or container
 (rejected: Hermes profiles are not a sandbox, and a self-learning agent adds a second store of
