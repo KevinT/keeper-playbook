@@ -5,6 +5,7 @@ deciders: [k@wetware.works]
 history:
   - 2026-10-04: Accepted
   - 2026-11-29: Runtime, chat surface and hosting chosen for a trial (section "Runtime under trial")
+  - 2026-11-29: Website build ported for the local node (pure TypeScript renderer, LiquidJS + marked, site.json); generate.py retired
 ---
 
 # Decision Record 0005: One Pi Durable node runs Goalkeepers Corner; the Playbook is extensions and a client on it
@@ -85,11 +86,17 @@ section as the current direction and check the trial outcome before building on 
   estate is reachable from the node.
 
 - **Website build:** goalkeeperscorner.co.za is GitHub Pages serving committed HTML from
-  `goalkeeperscorner-coza/docs/` (no build at GitHub). The Python generator (`generate.py`)
-  is ported to TypeScript inside the node for the Cloudflare build, so the node renders and
-  commits the site itself on any host. Rejected: a GitHub Actions build (ties the build to
-  GitHub) and Cloudflare Pages (ties it to Cloudflare, needs a DNS move). Until the port,
-  the local node runs `generate.py`. Publishing happens only when a person in the chat asks.
+  `goalkeeperscorner-coza/docs/` (no build at GitHub). The node renders and commits the site
+  itself on any host. Rejected: a GitHub Actions build (ties the build to GitHub) and
+  Cloudflare Pages (ties it to Cloudflare, needs a DNS move). Publishing happens only when a
+  person in the chat asks. Port done for the local node on 2026-11-29: the Python generator
+  (`generate.py`, Jinja2) is retired because the model could edit it and the node ran it on
+  the operator machine. The renderer is a pure TypeScript function in gkc-node
+  (`src/core/site-render.ts`: LiquidJS templates configured for untrusted input, marked for
+  Markdown, no filesystem or network access, runs unchanged on Workers). goalkeeperscorner-coza
+  holds only data: `site.json` (contact details, nav, content map, page list), Liquid
+  `templates/`, `static/`. The first build was byte-identical to the committed `docs/`.
+  Remaining for milestone 2: a `Site` implementation over the GitHub API.
 
 Alternatives considered on 2026-11-29: a Hermes Agent install on a dedicated VM or container
 (rejected: Hermes profiles are not a sandbox, and a self-learning agent adds a second store of
