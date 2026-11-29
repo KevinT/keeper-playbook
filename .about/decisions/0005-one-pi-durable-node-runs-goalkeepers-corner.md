@@ -84,6 +84,13 @@ section as the current direction and check the trial outcome before building on 
   and contributes by commits or pull requests he approves. Nothing from Kevin's personal
   estate is reachable from the node.
 
+- **Website build:** goalkeeperscorner.co.za is GitHub Pages serving committed HTML from
+  `goalkeeperscorner-coza/docs/` (no build at GitHub). The Python generator (`generate.py`)
+  is ported to TypeScript inside the node for the Cloudflare build, so the node renders and
+  commits the site itself on any host. Rejected: a GitHub Actions build (ties the build to
+  GitHub) and Cloudflare Pages (ties it to Cloudflare, needs a DNS move). Until the port,
+  the local node runs `generate.py`. Publishing happens only when a person in the chat asks.
+
 Alternatives considered on 2026-11-29: a Hermes Agent install on a dedicated VM or container
 (rejected: Hermes profiles are not a sandbox, and a self-learning agent adds a second store of
 memory and skills); Cloudflare's Think harness (Telegram built in, but written for Durable
