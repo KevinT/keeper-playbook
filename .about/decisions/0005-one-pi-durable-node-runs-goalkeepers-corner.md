@@ -68,6 +68,11 @@ section as the current direction and check the trial outcome before building on 
 - **Hosting:** Cloudflare Durable Objects through the Cloudflare Agents SDK `PiHarness`
   (`cloudflare/agents`, MIT; PiHarness is beta). Exit path: the same code on plain Node.js
   with Pi Durable's SQLite or JSONL storage on any host.
+- **Model:** Gemini 4 through the Gemini API paid tier (Pi's `google` provider lists
+  `gemini-4-hydrogen`, `-argon`, `-carbon`, `-neon` in pi-ai 1.7.0). Default
+  `gemini-4-hydrogen`; the trial also tests Gemini 4 for this kind of work. The key comes
+  from a dedicated GC project in Kevin's k@wetware.works GCP organisation, billing enabled
+  (the free tier may train on prompts and is not used).
 - **Account and costs:** a Cloudflare account for Goalkeepers Corner under `k@wetware.works`,
   with its own model key and billing, separate from Kevin's personal accounts, so GC costs
   are accounted separately and can later be sponsored or handed over.
