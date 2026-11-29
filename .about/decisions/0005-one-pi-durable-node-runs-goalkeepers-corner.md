@@ -4,6 +4,7 @@ date: 2026-10-04
 deciders: [k@wetware.works]
 history:
   - 2026-10-04: Accepted
+  - 2026-11-29: Runtime, chat surface and hosting chosen for a trial (section "Runtime under trial")
 ---
 
 # Decision Record 0005: One Pi Durable node runs Goalkeepers Corner; the Playbook is extensions and a client on it
@@ -52,6 +53,42 @@ the order in which this is built.
 - **Incremental.** The static site and its in-browser store stay in service until the node is
   ready; nothing built now may depend on browser-only globals in `runtime/journey.js`,
   `runtime/progress.js` or the pack loader, so the node can run the same code.
+
+## Runtime under trial (2026-11-29)
+
+**Status: trial. Not yet adopted.** Other work that touches the GC node should treat this
+section as the current direction and check the trial outcome before building on it.
+
+- **Harness:** Pi Durable (`@earendil-works/pi-durable`, MIT), versions pinned. Pi Durable is
+  marked experimental and its API changes without notice; a thin GC-owned layer sits
+  between it and GC tools.
+- **Chat surface:** Telegram, through the Chat SDK Telegram adapter (`vercel/chat`, MIT). A
+  Telegram group for Kevin, Coach Brad and later one or two others, gated by an allowlist of
+  Telegram user ids.
+- **Hosting:** Cloudflare Durable Objects through the Cloudflare Agents SDK `PiHarness`
+  (`cloudflare/agents`, MIT; PiHarness is beta). Exit path: the same code on plain Node.js
+  with Pi Durable's SQLite or JSONL storage on any host.
+- **Account and costs:** a Cloudflare account for Goalkeepers Corner under `k@wetware.works`,
+  with its own model key and billing, separate from Kevin's personal accounts, so GC costs
+  are accounted separately and can later be sponsored or handed over.
+- **Record:** `Goalkeepers-Corner/gkc-context` stays the single record for the site, plans,
+  to-do list and a `timeline/` of conversation transcripts. The node keeps conversations and
+  live state; it commits transcripts into the repo.
+- **Boundary:** the node holds only GC credentials (bot token, model key, a GitHub credential
+  scoped to the Goalkeepers-Corner repos). Kevin's personal agent reads GC state from the repo
+  and contributes by commits or pull requests he approves. Nothing from Kevin's personal
+  estate is reachable from the node.
+
+Alternatives considered on 2026-11-29: a Hermes Agent install on a dedicated VM or container
+(rejected: Hermes profiles are not a sandbox, and a self-learning agent adds a second store of
+memory and skills); Cloudflare's Think harness (Telegram built in, but written for Durable
+Objects only, so less portable than Pi Durable); Claude Tag in Slack (proprietary, Slack for
+Brad, memory held by Anthropic). Ranking follows the infra repo's
+`specifications/information-infrastructure/standards/design-choice-standard.md`.
+
+Trial passes when: the bot answers in the Telegram group for allowlisted users only; it
+commits a change to `gkc-context` and a day's transcript to `timeline/`; and the same code
+runs on Node.js with SQLite storage on omarchy-trek-001.
 
 ## Alternatives considered
 
