@@ -132,6 +132,18 @@ section as the current direction and check the trial outcome before building on 
   2026-11-29; the `GKC_VISITS_GITHUB_TOKEN` Worker secret (fine-grained, gkc-context Contents)
   was put on 2026-11-30, so the daily commit is no longer blocked.
 
+- **Costs (declared 2026-11-30, all on GC accounts under k@wetware.works):**
+  - Gemini API (GCP project `gkc-node-wetware`): prepaid credit, US$5 loaded 2026-11-29;
+    usage at US$1.50 / 7.50 per million input / output tokens (`gemini-4-hydrogen`).
+    Budget alert US$20/month.
+  - Cloudflare: Workers Free today. Workers Paid, US$5/month, is required: the node
+    exceeds Free's 10 ms CPU per request and a preview-and-publish turn exceeds Free's
+    50 subrequests per invocation. Pending Kevin's approval. This should have been
+    found before the build (infra design choice standard rule 15).
+  - GitHub (Goalkeepers-Corner org, public site repo, private repos), Telegram,
+    GitHub Pages: no cost.
+  - Domain goalkeeperscorner.co.za: existing registration, unchanged.
+
 Alternatives considered on 2026-11-29: a Hermes Agent install on a dedicated VM or container
 (rejected: Hermes profiles are not a sandbox, and a self-learning agent adds a second store of
 memory and skills); Cloudflare's Think harness (Telegram built in, but written for Durable
