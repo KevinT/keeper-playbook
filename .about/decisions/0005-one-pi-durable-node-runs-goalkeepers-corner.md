@@ -7,6 +7,7 @@ history:
   - 2026-11-29: Runtime, chat surface and hosting chosen for a trial (section "Runtime under trial")
   - 2026-11-29: Website build ported for the local node (pure TypeScript renderer, LiquidJS + marked, site.json); generate.py retired
   - 2026-11-29: Site visits under trial (git-only raw events, Cloudflare Worker + Durable Object buffer, read-time summaries)
+  - 2026-11-30: Milestone 2: the node runs in one Cloudflare Durable Object on Pi Durable's own adapter (Agents SDK PiHarness dropped); owned Telegram webhook instead of the Chat SDK adapter; Telegram cut over from the local node
 ---
 
 # Decision Record 0005: One Pi Durable node runs Goalkeepers Corner; the Playbook is extensions and a client on it
@@ -64,12 +65,25 @@ section as the current direction and check the trial outcome before building on 
 - **Harness:** Pi Durable (`@earendil-works/pi-durable`, MIT), versions pinned. Pi Durable is
   marked experimental and its API changes without notice; a thin GC-owned layer sits
   between it and GC tools.
-- **Chat surface:** Telegram, through the Chat SDK Telegram adapter (`vercel/chat`, MIT). A
-  Telegram group for Kevin, Coach Brad and later one or two others, gated by an allowlist of
-  Telegram user ids.
-- **Hosting:** Cloudflare Durable Objects through the Cloudflare Agents SDK `PiHarness`
-  (`cloudflare/agents`, MIT; PiHarness is beta). Exit path: the same code on plain Node.js
-  with Pi Durable's SQLite or JSONL storage on any host.
+- **Chat surface:** Telegram. A Telegram group for Kevin, Coach Brad and later one or two
+  others, gated by an allowlist of Telegram user ids. Changed 2026-11-30: the Telegram layer
+  is owned code in gkc-node (update parsing, the addressed rule, a fetch client, and on
+  Cloudflare a webhook route checking a path secret and Telegram's secret-token header), not
+  the Chat SDK Telegram adapter (`vercel/chat`, MIT). The adapter is webhook-only, so the local
+  node could not use it, and on Cloudflare it would have been a dependency for parsing and
+  rules that were already owned and tested.
+- **Hosting:** one SQLite-backed Cloudflare Durable Object (Worker `gkc-node`) holding one Pi
+  Durable Harness for every chat, on Pi Durable's own Durable Object adapter
+  (`openDurableObjectSqliteStorage` / `DurableObjectSqliteDatabase` from
+  `@earendil-works/pi-durable/storage/sqlite/cloudflare`) with the `onWake` alarm pattern from
+  its README. Changed 2026-11-30: the Cloudflare Agents SDK `PiHarness` (`cloudflare/agents`,
+  MIT, beta) is not used. `agents@0.34.1` pins the Pi packages to `~1.6.1` while the node runs
+  Pi 1.7.0 (Pi 1.7 storage is not readable by 1.6), so the node's Pi version would follow the
+  SDK's release cadence, and it adds a beta dependency between the node and Pi for what Pi now
+  ships itself. Exit path: the same code on plain Node.js with Pi Durable's SQLite or JSONL
+  storage on any host (gkc-node `npm run local`). The account is on Workers Free (10 ms CPU,
+  50 subrequests per invocation); the node runs there, and Workers Paid (US$5/month) is
+  recommended before relying on publishing from the chat (gkc-node runbook §5).
 - **Model:** Gemini 4 through the Gemini API paid tier (Pi's `google` provider lists
   `gemini-4-hydrogen`, `-argon`, `-carbon`, `-neon` in pi-ai 1.7.0). Default
   `gemini-4-hydrogen`; the trial also tests Gemini 4 for this kind of work. The key comes
@@ -97,7 +111,9 @@ section as the current direction and check the trial outcome before building on 
   Markdown, no filesystem or network access, runs unchanged on Workers). goalkeeperscorner-coza
   holds only data: `site.json` (contact details, nav, content map, page list), Liquid
   `templates/`, `static/`. The first build was byte-identical to the committed `docs/`.
-  Remaining for milestone 2: a `Site` implementation over the GitHub API.
+  Milestone 2 (2026-11-30): the same renderer runs in the Durable Object over inputs read
+  through the GitHub API and publishes `docs/` as one Git Data API commit; static files are
+  copied by blob id.
 - **Site visits:** git is the only record; there is no database. An inline beacon on
   goalkeeperscorner.co.za posts raw events (`view`, WhatsApp/call/email/outbound clicks) to a
   Cloudflare Worker (`gkc-visits`, gkc-node `workers/visits/`, MIT-licensed owned code, wrangler
@@ -113,8 +129,8 @@ section as the current direction and check the trial outcome before building on 
   Do Not Track / GPC. Rejected: a hosted analytics product (a second record outside git,
   proprietary) and Workers Analytics Engine or D1 (a database beside git, Cloudflare-only).
   Exit path: the buffer is a small owned class; the record is plain JSONL in git. Deployed
-  2026-11-29; the daily commit needs the `GKC_VISITS_GITHUB_TOKEN` Worker secret (fine-grained,
-  gkc-context Contents only).
+  2026-11-29; the `GKC_VISITS_GITHUB_TOKEN` Worker secret (fine-grained, gkc-context Contents)
+  was put on 2026-11-30, so the daily commit is no longer blocked.
 
 Alternatives considered on 2026-11-29: a Hermes Agent install on a dedicated VM or container
 (rejected: Hermes profiles are not a sandbox, and a self-learning agent adds a second store of
@@ -126,6 +142,20 @@ Brad, memory held by Anthropic). Ranking follows the infra repo's
 Trial passes when: the bot answers in the Telegram group for allowlisted users only; it
 commits a change to `gkc-context` and a day's transcript to `timeline/`; and the same code
 runs on Node.js with SQLite storage on omarchy-trek-001.
+
+Progress on 2026-11-30 (status stays trial):
+
+- Same code on Node.js + SQLite: met (milestone 1, `npm run local`; tests run the core on both
+  hosts).
+- Allowlisted users only: met on the local node (Kevin, private chat) and verified on the
+  Cloudflare node with synthetic updates (a non-allowlisted id ignored and logged by id; an
+  allowlisted private message answered, in dry run). Not yet seen in the Telegram group.
+- A change committed to `gkc-context` and a transcript in `timeline/`: transcripts met on the
+  local node (two transcript commits on 2026-11-29); a content commit from the chat is covered
+  by tests (local bare repo; in-memory GitHub for the Cloudflare node), not yet by a real
+  message.
+- Telegram is served by the Cloudflare node since 2026-11-30 (webhook set, local node stopped).
+  Open: Kevin's first real messages, the group (Brad), a publish from the chat, Workers Paid.
 
 ## Alternatives considered
 
