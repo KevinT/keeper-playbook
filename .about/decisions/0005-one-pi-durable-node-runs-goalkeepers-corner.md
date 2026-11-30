@@ -8,6 +8,7 @@ history:
   - 2026-11-29: Website build ported for the local node (pure TypeScript renderer, LiquidJS + marked, site.json); generate.py retired
   - 2026-11-29: Site visits under trial (git-only raw events, Cloudflare Worker + Durable Object buffer, read-time summaries)
   - 2026-11-30: Milestone 2: the node runs in one Cloudflare Durable Object on Pi Durable's own adapter (Agents SDK PiHarness dropped); owned Telegram webhook instead of the Chat SDK adapter; Telegram cut over from the local node
+  - 2026-11-30: Cost: Cloudflare stays on Workers Free by Kevin's decision; the node fits Free's limits where it can and handles hits gracefully (gkc-node runbook §5)
 ---
 
 # Decision Record 0005: One Pi Durable node runs Goalkeepers Corner; the Playbook is extensions and a client on it
@@ -82,8 +83,10 @@ section as the current direction and check the trial outcome before building on 
   SDK's release cadence, and it adds a beta dependency between the node and Pi for what Pi now
   ships itself. Exit path: the same code on plain Node.js with Pi Durable's SQLite or JSONL
   storage on any host (gkc-node `npm run local`). The account is on Workers Free (10 ms CPU,
-  50 subrequests per invocation); the node runs there, and Workers Paid (US$5/month) is
-  recommended before relying on publishing from the chat (gkc-node runbook §5).
+  50 subrequests per invocation) by Kevin's decision 2026-11-30: the node splits long work
+  across invocations to fit, and when a limit stops a request it tells the chat once (nothing
+  half-committed, pending edits kept, upgrade path) and logs the hit (gkc-node runbook §5
+  "Free plan limits").
 - **Model:** Gemini 4 through the Gemini API paid tier (Pi's `google` provider lists
   `gemini-4-hydrogen`, `-argon`, `-carbon`, `-neon` in pi-ai 1.7.0). Default
   `gemini-4-hydrogen`; the trial also tests Gemini 4 for this kind of work. The key comes
@@ -136,10 +139,11 @@ section as the current direction and check the trial outcome before building on 
   - Gemini API (GCP project `gkc-node-wetware`): prepaid credit, US$5 loaded 2026-11-29;
     usage at US$1.50 / 7.50 per million input / output tokens (`gemini-4-hydrogen`).
     Budget alert US$20/month.
-  - Cloudflare: Workers Free today. Workers Paid, US$5/month, is required: the node
-    exceeds Free's 10 ms CPU per request and a preview-and-publish turn exceeds Free's
-    50 subrequests per invocation. Pending Kevin's approval. This should have been
-    found before the build (infra design choice standard rule 15).
+  - Cloudflare: Workers Free by Kevin's decision 2026-11-30; upgrade when limits are hit, see
+    runbook (gkc-node runbook §5 "Free plan limits": `npm run cloud:limits` lists every hit;
+    Workers Paid is US$5/month). The node exceeds Free's 10 ms CPU per invocation now and
+    then and would exceed 50 subrequests in a preview-and-publish turn without splitting; that
+    should have been found before the build (infra design choice standard rule 15).
   - GitHub (Goalkeepers-Corner org, public site repo, private repos), Telegram,
     GitHub Pages: no cost.
   - Domain goalkeeperscorner.co.za: existing registration, unchanged.
@@ -167,7 +171,8 @@ Progress on 2026-11-30 (status stays trial):
   by tests (local bare repo; in-memory GitHub for the Cloudflare node), not yet by a real
   message.
 - Telegram is served by the Cloudflare node since 2026-11-30 (webhook set, local node stopped).
-  Open: Kevin's first real messages, the group (Brad), a publish from the chat, Workers Paid.
+  Open: Kevin's first real messages, the group (Brad), a publish from the chat, how often
+  Workers Free's limits are hit (`npm run cloud:limits`).
 
 ## Alternatives considered
 
