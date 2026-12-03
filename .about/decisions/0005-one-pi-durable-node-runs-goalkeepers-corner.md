@@ -128,8 +128,8 @@ section as the current direction and check the trial outcome before building on 
   buffer, deduplicated by id. Each event carries the site version
   (`<gkc-context sha>.<goalkeeperscorner-coza sha>.<date>` of the build, emitted by the renderer
   as `<meta name="gkc-site-version">`). Privacy: no cookies, storage, IP addresses, user agents,
-  full URLs or phone numbers; referrers and link targets reduced to hostnames; nothing sent with
-  Do Not Track / GPC. Rejected: a hosted analytics product (a second record outside git,
+  full URLs or phone numbers; referrers and link targets reduced to hostnames. Every visit is
+  counted, Do Not Track / GPC included, because no event identifies anyone (Kevin, 2026-11-30). Rejected: a hosted analytics product (a second record outside git,
   proprietary) and Workers Analytics Engine or D1 (a database beside git, Cloudflare-only).
   Exit path: the buffer is a small owned class; the record is plain JSONL in git. Deployed
   2026-11-29; the `GKC_VISITS_GITHUB_TOKEN` Worker secret (fine-grained, gkc-context Contents)
