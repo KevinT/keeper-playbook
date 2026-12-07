@@ -1,7 +1,7 @@
 # Keeper Playbook — shell spec
 
 Build a self-contained static site: `index.html`, `styles.css`, `app.js` in
-`/home/trek/Source/personal/keeper-playbook/`. Content is NOT yours to write —
+`/home/trek/Source/ventures/keeper-playbook/`. Content is NOT yours to write —
 it arrives as `content.js` defining `window.PLAYBOOK` (schema below). A stub
 `content.sample.js` is provided for testing; load it via
 `<script src="content.js">` and copy the sample to `content.js` for your tests

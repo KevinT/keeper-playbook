@@ -1,6 +1,6 @@
 # Simulator motion engine — spec
 
-Target: `/home/trek/Source/personal/keeper-playbook/app.js` (`renderers.sim`) and `styles.css`.
+Target: `/home/trek/Source/ventures/keeper-playbook/app.js` (`renderers.sim`) and `styles.css`.
 Read `renderers.sim` and `buildPitchSvg()` first; extend, don't rewrite. Content is authored
 separately and will conform to this schema; `_build/parts/03c-simulator.js` currently holds the
 STATIC version of the scenarios (fields `ball, keeper, us, them, arrow`) — keep those working as a

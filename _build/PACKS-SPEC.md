@@ -1,6 +1,6 @@
 # Levels & Packs — shell restructure spec
 
-Target: `/home/trek/Source/personal/keeper-playbook/` — `index.html`, `app.js`, `styles.css`. Read all three
+Target: `/home/trek/Source/ventures/keeper-playbook/` — `index.html`, `app.js`, `styles.css`. Read all three
 fully first, plus `packs.js` (new manifest, `window.PACKS`) and skim `content.js` (`window.PLAYBOOK`,
 unchanged except hero copy). Keep every existing block renderer and all existing persisted state
 (`keeper-playbook-v1`) working; extend the state, never reset it.
